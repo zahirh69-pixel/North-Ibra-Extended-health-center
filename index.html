@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Ibra Extended Health Center</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #f4f6f9; color: #1e293b; }
+  .header { background: #0b2545; color: white; text-align: center; padding: 30px 20px; position: relative; }
+  .header .icon { font-size: 38px; margin-bottom: 8px; }
+  .header h1 { margin: 0; font-size: 19px; }
+  .header p { margin: 5px 0 0; font-size: 13px; color: #cbd5e1; }
+  .back-btn { position: absolute; left: 16px; top: 20px; background: rgba(255,255,255,0.15); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; display: none; }
+  .container { padding: 20px 16px 80px; max-width: 550px; margin: auto; }
+  .section-title { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 14px; }
+  .card { background: white; border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; border: 1px solid #e2e8f0; }
+  .card-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 15px; flex-shrink: 0; }
+  .bg-blue { background: #e0f2fe; } .bg-green { background: #dcfce7; } .bg-yellow { background: #fef9c3; } .bg-red { background: #fee2e2; } .bg-purple { background: #f3e8ff; } .bg-teal { background: #ccfbf1; }
+  .card-info { flex-grow: 1; } .card-title { font-size: 16px; font-weight: 700; margin: 0 0 3px; } .card-desc { font-size: 13px; color: #64748b; margin: 0; } .arrow { color: #94a3b8; font-size: 20px; }
+  .item-row { background: white; border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+  .item-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .item-qty { background: #f1f5f9; color: #475569; font-size: 12px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+  .controls { display: flex; gap: 6px; }
+  .btn-status { border: 1px solid #cbd5e1; background: #f8fafc; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+  .ok-active { background: #16a34a; color: white; border-color: #16a34a; }
+  .issue-active { background: #dc2626; color: white; border-color: #dc2626; }
+  .note-input { width: 100%; margin-top: 8px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; display: none; }
+  .action-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px 16px; border-top: 1px solid #e2e8f0; display: none; justify-content: center; }
+  .btn-submit { background: #16a34a; color: white; border: none; padding: 12px 20px; border-radius: 10px; font-size: 15px; font-weight: 600; width: 100%; max-width: 520px; }
+</style>
+</head><body>
+<div class="header">
+  <button class="back-btn" id="backBtn" onclick="="goHome()">‹ Back</button>
+  <div class="icon" id="headerIcon">🏥</div>
+  <h1 id="headerTitle">North Ibra Extended Health Center</h1>
+  <p id="headerSub">Daily Checking Inventory & Equipment Checklists</p>
+</div>
+<div class="container" id="homeView">
+  <div class="section-title">SELECT CLINIC / ROOM</div>
+  <div class="card" onclick="openRoom('triage')"><div class="card-icon bg-red">🚨</div><div class="card-info"><div class="card-title">Triage</div><div class="card-desc">Room 15</div></div><div class="arrow">›</div></div>
+  <div class="card" onclick="openRoom('treatment')"><div class="card-icon bg-blue">🩹</div><div class="card-info"><div class="card-title">Treatment Room</div><div class="card-desc">Room 17</div></div><div class="arrow">›</div></div>
+  <div class="card" onclick="openRoom('gp')"><div class="card-icon bg-green">🩺</div><div class="card-info"><div class="card-title">General Practice</div><div class="card-desc">Room 1 & 2</div></div><div class="arrow">›</div></div>
+  <div class="card" onclick="openRoom('epi')"><div class="card-icon bg-yellow">💉</div><div class="card-info"><div class="card-title">EPI</div><div class="card-desc">Room 3 & 4</div></div><div class="arrow">›</div></div>
+  <div class="card" onclick="openRoom('anc')"><div class="card-icon bg-purple">🤰</div><div class="card-info"><div class="card-title">ANC & Birth Spacing</div><div class="card-desc">Room 6 & 7</div></div><div class="arrow">›</div></div>
+  <div class="card" onclick="openRoom('integrated')"><div class="card-icon bg-teal">🫁</div><div class="card-info"><div class="card-title">Integrated Clinic</div><div class="card-desc">Room 12, 13 & 14 (DM, HTN, Chronic Disease & Asthma)</div></div><div class="arrow">›</div></div>
+</div>
+<div class="container" id="checklistView" style="display:none;">
+  <div style="margin-bottom:15px;"><input type="text" id="staffName" placeholder="Staff Name (اسم الموظف)" style="width:100%; padding:12px; border-radius:10px; border:1px solid #cbd5e1; font-size:14px; box-sizing:border-box;"></div>
+  <div id="itemsList"></div>
+</div>
+<div class="action-bar" id="actionBar"><button class="btn-submit" onclick="sendWhatsApp()">Send Report via WhatsApp 📤</button></div><script>
+const roomsData = {
+  triage: { title: "Triage (Room 15)", icon: "🚨", items: [
+    { name: "Portable cardiac monitoring", qty: "2" }, { name: "BP cuff", qty: "3" }, { name: "Pulse Oximetry", qty: "2" }, { name: "Glucometers", qty: "2" }, { name: "Digital thermometers", qty: "2" }, { name: "Weight machine (Adult)", qty: "2" }, { name: "Weight machine (Pediatric)", qty: "1" }, { name: "Tape measurement", qty: "2" }, { name: "Manual sphygmomanometers", qty: "1" }
+  ]},
+  treatment: { title: "Treatment Room (Room 17)", icon: "🩹", items: [
+    { name: "Wall mounted monitors", qty: "2" }, { name: "Pulse oximetry", qty: "2" }, { name: "BP cuff", qty: "2" }, { name: "ECG electrode", qty: "2" }, { name: "Digital thermometers", qty: "1" }, { name: "Glucometers", qty: "1" }, { name: "Nebulizer machine", qty: "1" }, { name: "Oxygen cylinder + flow meter", qty: "Check" }, { name: "ECG machine with all accessories", qty: "1" }, { name: "Injection tray", qty: "2" }, { name: "Tourniquet", qty: "2" }, { name: "Dressing set", qty: "6" }, { name: "Suture set", qty: "5" }, { name: "Artery forceps", qty: "7" }, { name: "Sterile scissors", qty: "9" }, { name: "Tooth forceps", qty: "4" }, { name: "Non-tooth forceps", qty: "4" }, { name: "Basin", qty: "12" }, { name: "Scalpel handle", qty: "4" }, { name: "Curette", qty: "2" }
+  ]},
+  gp: { title: "General Practice (Room 1 & 2)", icon: "🩺", items: [
+    { name: "Otoscope", qty: "2" }, { name: "Stethoscope", qty: "2" }, { name: "Knee (reflex) hammer", qty: "2" }, { name: "Torch", qty: "2" }, { name: "Manual sphygmomanometer", qty: "2" }, { name: "Ophthalmoscope", qty: "2" }, { name: "Tourniquet", qty: "2" }
+  ]},
+  epi: { title: "EPI (Room 3 & 4)", icon: "💉", items: [
+    { name: "Portable cardiac monitoring", qty: "1" }, { name: "BP cuff pediatric", qty: "1" }, { name: "Pulse Oximetry", qty: "1" }, { name: "Glucometers (Set 1)", qty: "1" }, { name: "Digital thermometers (Set 1)", qty: "1" }, { name: "Weight machine (Pediatric)", qty: "1" }, { name: "Tape measurement", qty: "1" }, { name: "Cold box", qty: "4" }, { name: "Otoscope", qty: "1" }, { name: "Stethoscope", qty: "1" }, { name: "Glucometers (Set 2)", qty: "1" }, { name: "Digital thermometers (Set 2)", qty: "1" }, { name: "Scissors", qty: "2" }, { name: "Torch", qty: "1" }, { name: "Tourniquet", qty: "1" }
+  ]}  ,anc: { title: "ANC & Birth Spacing (Room 6 & 7)", icon: "🤰", items: [
+    { name: "Portable cardiac monitoring", qty: "1" }, { name: "Pulse Oximetry", qty: "1" }, { name: "BP cuff", qty: "2" }, { name: "Stethoscope", qty: "1" }, { name: "Glucometers", qty: "1" }, { name: "Digital thermometers", qty: "1" }, { name: "Knee (reflex) hammer", qty: "1" }, { name: "Scissors", qty: "1" }, { name: "Torch", qty: "1" }, { name: "Manual sphygmomanometer", qty: "1" }, { name: "Weight machine (Adult)", qty: "1" }, { name: "Measuring tape", qty: "1" }, { name: "Fetal doppler", qty: "1" }, { name: "Tourniquet", qty: "1" }, { name: "IUCD insertion set", qty: "4" }, { name: "IUCD removal set", qty: "4" }, { name: "Delivery set + placenta delivery set", qty: "1" }, { name: "Speculum", qty: "3" }, { name: "Ultrasound machine", qty: "2" }, { name: "Artery forceps", qty: "5" }, { name: "Vulsellum forceps", qty: "4" }
+  ]},
+  integrated: { title: "Integrated Clinic (Room 12, 13 & 14)", icon: "🫁", items: [
+    { name: "Tuning fork set", qty: "2" }, { name: "Spirometry", qty: "1" }, { name: "Peak flow meter", qty: "Check" }, { name: "Portable cardiac monitoring", qty: "1" }, { name: "Otoscope", qty: "2" }, { name: "Stethoscope", qty: "2" }, { name: "Glucometers", qty: "1" }, { name: "Digital thermometers", qty: "1" }, { name: "Knee (reflex) hammer", qty: "1" }, { name: "Scissors", qty: "1" }, { name: "Torch", qty: "2" }, { name: "Manual sphygmomanometer", qty: "1" }, { name: "Weight machine (Adult)", qty: "1" }, { name: "Pulse oximeter", qty: "1" }, { name: "Measuring tape", qty: "1" }, { name: "Ophthalmoscope", qty: "1" }, { name: "ECG machine", qty: "1" }, { name: "Tourniquet", qty: "1" }
+  ]}
+};
+let currentRoomKey = "", checkState = {};
+function openRoom(key) {
+  currentRoomKey = key; checkState = {}; const room = roomsData[key];
+  document.getElementById("homeView").style.display = "none"; document.getElementById("checklistView").style.display = "block"; document.getElementById("actionBar").style.display = "flex"; document.getElementById("backBtn").style.display = "block";
+  document.getElementById("headerIcon").innerText = room.icon; document.getElementById("headerTitle").innerText = room.title; document.getElementById("headerSub").innerText = "Daily Equipment Checklist";
+  const list = document.getElementById("itemsList"); list.innerHTML = "";
+  room.items.forEach((item, idx) => {
+    checkState[idx] = { status: "OK", note: "" };
+    list.innerHTML += `<div class="item-row"><div style="display:flex; justify-content:space-between; align-items:center;"><div style="flex-grow:1;"><div class="item-name">${item.name}</div><span class="item-qty">Required: ${item.qty}</span></div><div class="controls"><button id="ok-${idx}" class="btn-status ok-active" onclick="setStatus(${idx}, 'OK')">✓ OK</button><button id="iss-${idx}" class="btn-status" onclick="setStatus(${idx}, 'Issue')">✕ Issue</button></div></div><input type="text" id="note-${idx}" class="note-input" placeholder="Specify missing qty or issue..." oninput="checkState[${idx}].note = this.value"></div>`;
+  });
+  window.scrollTo(0, 0);
+}
+function setStatus(idx, status) {
+  checkState[idx].status = status;
+  document.getElementById(`ok-${idx}`).classList.toggle("ok-active", status === "OK");
+  document.getElementById(`iss-${idx}`).classList.toggle("issue-active", status !== "OK");
+  document.getElementById(`note-${idx}`).style.display = status === "OK" ? "none" : "block";
+}
+function goHome() {
+  document.getElementById("homeView").style.display = "block"; document.getElementById("checklistView").style.display = "none"; document.getElementById("actionBar").style.display = "none"; document.getElementById("backBtn").style.display = "none";
+  document.getElementById("headerIcon").innerText = "🏥"; document.getElementById("headerTitle").innerText = "North Ibra Extended Health Center"; document.getElementById("headerSub").innerText = "Daily Checking Inventory & Equipment Checklists";
+}
+function sendWhatsApp() {
+  const room = roomsData[currentRoomKey], staff = document.getElementById("staffName").value || "Not specified", date = new Date().toLocaleDateString('en-GB');
+  let msg = `*North Ibra Extended Health Center*\n*${room.title}*\nDate: ${date}\nChecked by: ${staff}\n------------------------\n`;
+  room.items.forEach((item, idx) => { const st = checkState[idx]; msg += st.status === "OK" ? `✅ ${item.name} (${item.qty}): OK\n` : `❌ ${item.name} (${item.qty}): ISSUE ${st.note ? '- ' + st.note : ''}\n`; });
+  window.open(`https://wa.me{encodeURIComponent(msg)}`, '_blank');
+}
+</script>
+</body>
+</html>
+
+
+
+
