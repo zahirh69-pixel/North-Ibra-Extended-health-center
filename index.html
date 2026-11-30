@@ -70,7 +70,23 @@ const roomsData = {
     { name: "Tuning fork set", qty: "2" }, { name: "Spirometry", qty: "1" }, { name: "Peak flow meter", qty: "Check" }, { name: "Portable cardiac monitoring", qty: "1" }, { name: "Otoscope", qty: "2" }, { name: "Stethoscope", qty: "2" }, { name: "Glucometers", qty: "1" }, { name: "Digital thermometers", qty: "1" }, { name: "Knee (reflex) hammer", qty: "1" }, { name: "Scissors", qty: "1" }, { name: "Torch", qty: "2" }, { name: "Manual sphygmomanometer", qty: "1" }, { name: "Weight machine (Adult)", qty: "1" }, { name: "Pulse oximeter", qty: "1" }, { name: "Measuring tape", qty: "1" }, { name: "Ophthalmoscope", qty: "1" }, { name: "ECG machine", qty: "1" }, { name: "Tourniquet", qty: "1" }
   ]}
 };
-let currentRoomKey = "", checkState = {};
+window.onload = function() {
+  var p = new URLSearchParams(window.location.search);
+  if (p.has("r")) {
+    var d = JSON.parse(decodeURIComponent(escape(atob(p.get("r")))));
+    document.getElementById("homeView").style.display = "none";
+    document.getElementById("headerTitle").innerText = d.t;
+    document.getElementById("headerSub").innerText = "Date: " + d.d + " | By: " + d.s;
+    var h = '<div class="container">';
+    for (var i = 0; i < d.l.length; i++) {
+      var x = d.l[i];
+      h += '<div class="item-row" style="border-left: 5px solid ' + (x[2] ? '#dc2626' : '#16a34a') + ';"><b>' + x[0] + '</b> (Req: ' + x[1] + ')<br>' + (x[2] ? '<span style="color:#dc2626;">❌ Issue: ' + x[2] + '</span>' : '<span style="color:#16a34a;">✅ OK</span>') + '</div>';
+    }
+    h += '<button class="btn-submit" style="background:#0b2545;margin-top:15px;" onclick="window.location.href=window.location.pathname">Create New Check</button></div>';
+    document.body.insertAdjacentHTML("beforeend", h);
+  }
+};
+
 function openRoom(key) {
   currentRoomKey = key; checkState = {}; const room = roomsData[key];
   document.getElementById("homeView").style.display = "none"; document.getElementById("checklistView").style.display = "block"; document.getElementById("actionBar").style.display = "flex"; document.getElementById("backBtn").style.display = "block";
