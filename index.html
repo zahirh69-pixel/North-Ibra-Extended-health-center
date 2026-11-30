@@ -92,11 +92,8 @@ function goHome() {
   document.getElementById("homeView").style.display = "block"; document.getElementById("checklistView").style.display = "none"; document.getElementById("actionBar").style.display = "none"; document.getElementById("backBtn").style.display = "none";
   document.getElementById("headerIcon").innerText = "🏥"; document.getElementById("headerTitle").innerText = "North Ibra Extended Health Center"; document.getElementById("headerSub").innerText = "Daily Checking Inventory & Equipment Checklists";
 }
+
 function sendWhatsApp() {
-  const room = roomsData[currentRoomKey], staff = document.getElementById("staffName").value || "Not specified", date = new Date().toLocaleDateString('en-GB');
-  let msg = `*North Ibra Extended Health Center*\n*${room.title}*\nDate: ${date}\nChecked by: ${staff}\n------------------------\n`;
-  room.items.forEach((item, idx) => { const st = checkState[idx]; msg += st.status === "OK" ? `✅ ${item.name} (${item.qty}): OK\n` : `❌ ${item.name} (${item.qty}): ISSUE ${st.note ? '- ' + st.note : ''}\n`; });
-  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
 
 }
 </script>
