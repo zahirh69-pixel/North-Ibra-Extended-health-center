@@ -112,17 +112,17 @@ function sendWhatsApp() {
   var room = roomsData[currentRoomKey];
   var staff = document.getElementById("staffName").value || "Not specified";
   var date = new Date().toLocaleDateString("en-GB");
-  var msg = "*North Ibra Extended Health Center*\n*" + room.title + "*\nDate: " + date + "\nChecked by: " + staff + "\n------------------------\n";
+  var list = [];
   for (var i = 0; i < room.items.length; i++) {
-    var item = room.items[i];
     var st = checkState[i];
-    if (st.status === "OK") {
-      msg += "✅ " + item.name + " (" + item.qty + "): OK\n";
-    } else {
-      msg += "❌ " + item.name + " (" + item.qty + "): ISSUE" + (st.note ? " - " + st.note : "") + "\n";
-    }
+    list.push([room.items[i].name, room.items[i].qty, st.status === "OK" ? "" : (st.note || "Missing/Issue")]);
   }
-  var u = "https://" + "api.whatsapp" + ".com/send?text="; window.location.href = u + encodeURIComponent(msg);
+  var data = btoa(unescape(encodeURIComponent(JSON.stringify({ t: room.title, d: date, s: staff, l: list }))));
+  var reportLink = window.location.origin + window.location.pathname + "?r=" + data;
+  var msg = "*North Ibra Extended Health Center*\n*" + room.title + "* (" + date + ")\nChecked by: " + staff + "\n\nView Full Report Link:\n" + reportLink;
+  var u = "https://" + "api.whatsapp" + ".com/send?text=";
+  window.location.href = u + encodeURIComponent(msg);
+}
 
 
 }
