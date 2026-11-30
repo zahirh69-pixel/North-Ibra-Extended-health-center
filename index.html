@@ -106,7 +106,8 @@ function sendWhatsApp() {
       msg += "❌ " + item.name + " (" + item.qty + "): ISSUE" + (st.note ? " - " + st.note : "") + "\n";
     }
   }
-  window.location.href = "https://whatsapp.com" + encodeURIComponent(msg);
+  var u = "https://" + "api.whatsapp" + ".com/send?text="; window.location.href = u + encodeURIComponent(msg);
+
 
 }
 
