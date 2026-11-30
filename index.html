@@ -83,6 +83,58 @@ window.onload = function() {
     var h = '<div class="container">';
     for (var i = 0; i < d.l.length; i++) {
       var x = d.l[i];
+      var c = x[2] ? '#dc2626' : '#16a34a';
+      var st = x[2] ? ('❌ Issue: ' + x[2]) : '✅ OK';
+      h += '<div class="item-row" style="border-left: 5px solid ' + c + ';"><b>' + x[0] + '</b> (Req: ' + x[1] + ')<br><span style="color:' + c + ';">' + st + '</span></div>';
+    }
+    h += '<button class="btn-submit" style="background:#0b2545;margin-top:15px;" onclick="window.location.href=window.location.pathname">Create New Check</button></div>';
+    document.body.insertAdjacentHTML("beforeend", h);
+  }
+};
+function openRoom(key) {
+  currentRoomKey = key; checkState = {}; var room = roomsData[key];
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("checklistView").style.display = "block";
+  document.getElementById("actionBar").style.display = "flex";
+  document.getElementById("backBtn").style.display = "block";
+  document.getElementById("headerIcon").innerText = room.icon;
+  document.getElementById("headerTitle").innerText = room.title;
+  document.getElementById("headerSub").innerText = "Daily Equipment Checklist";
+  var list = document.getElementById("itemsList"); list.innerHTML = "";
+  for (var idx = 0; idx < room.items.length; idx++) {
+    var item = room.items[idx]; checkState[idx] = { status: "OK", note: "" };
+    list.innerHTML += '<div class="item-row"><div style="display:flex; justify-content:space-between; align-items:center;"><div style="flex-grow:1;"><div class="item-name">' + item.name + '</div><span class="item-qty">Required: ' + item.qty + '</span></div><div class="controls"><button id="ok-' + idx + '" class="btn-status ok-active" onclick="setStatus(' + idx + ', \'OK\')">✓ OK</button><button id="iss-' + idx + '" class="btn-status" onclick="setStatus(' + idx + ', \'Issue\')">✕ Issue</button></div></div><input type="text" id="note-' + idx + '" class="note-input" placeholder="Specify missing qty or issue..." oninput="checkState[' + idx + '].note = this.value"></div>';
+  }
+  window.scrollTo(0, 0);
+}
+function setStatus(idx, status) {
+  checkState[idx].status = status;
+  document.getElementById("ok-" + idx).classList.toggle("ok-active", status === "OK");
+  document.getElementById("iss-" + idx).classList.toggle("issue-active", status !== "OK");
+  document.getElementById("note-" + idx).style.display = status === "OK" ? "none" : "block";
+}
+function sendWhatsApp() {
+  var room = roomsData[currentRoomKey], staff = document.getElementById("staffName").value || "Not specified", date = new Date().toLocaleDateString("en-GB"), list = [];
+  for (var i = 0; i < room.items.length; i++) { var st = checkState[i]; list.push([room.items[i].name, room.items[i].qty, st.status === "OK" ? "" : (st.note || "Missing/Issue")]); }
+  var data = btoa(unescape(encodeURIComponent(JSON.stringify({ t: room.title, d: date, s: staff, l: list }))));
+  var reportLink = window.location.origin + window.location.pathname + "?r=" + data;
+  var msg = "*North Ibra Extended Health Center*\n*" + room.title + "* (" + date + ")\nChecked by: " + staff + "\n\nView Full Report Link:\n" + reportLink;
+  var u = "https://" + "api.whatsapp" + ".com/send?text=";
+  window.location.href = u + encodeURIComponent(msg);
+}
+</script>
+</body>
+</html>
+
+  var p = new URLSearchParams(window.location.search);
+  if (p.has("r")) {
+    var d = JSON.parse(decodeURIComponent(escape(atob(p.get("r")))));
+    document.getElementById("homeView").style.display = "none";
+    document.getElementById("headerTitle").innerText = d.t;
+    document.getElementById("headerSub").innerText = "Date: " + d.d + " | By: " + d.s;
+    var h = '<div class="container">';
+    for (var i = 0; i < d.l.length; i++) {
+      var x = d.l[i];
       h += '<div class="item-row" style="border-left: 5px solid ' + (x[2] ? '#dc2626' : '#16a34a') + ';"><b>' + x[0] + '</b> (Req: ' + x[1] + ')<br>' + (x[2] ? '<span style="color:#dc2626;">❌ Issue: ' + x[2] + '</span>' : '<span style="color:#16a34a;">✅ OK</span>') + '</div>';
     }
     h += '<button class="btn-submit" style="background:#0b2545;margin-top:15px;" onclick="window.location.href=window.location.pathname">Create New Check</button></div>';
