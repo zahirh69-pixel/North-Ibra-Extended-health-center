@@ -79,8 +79,7 @@ window.onload = function() {
     var d = JSON.parse(decodeURIComponent(escape(atob(p.get("r")))));
     document.getElementById("homeView").style.display = "none";
     document.getElementById("headerTitle").innerText = d.t;
-    document.getElementById("headerSub").innerText = "Date: " + d.d + " | By: " + d.s;
-    var h = '<div class="container">';
+      var h = '<div class="container">';
     for (var i = 0; i < d.l.length; i++) {
       var x = d.l[i];
       var c = x[2] ? '#dc2626' : '#16a34a';
@@ -89,6 +88,7 @@ window.onload = function() {
     }
     h += '<button class="btn-submit" style="background:#0b2545;margin-top:15px;" onclick="window.location.href=window.location.pathname">Create New Check</button></div>';
     document.body.insertAdjacentHTML("beforeend", h);
+
   }
 };
 function openRoom(key) {
@@ -125,7 +125,6 @@ function sendWhatsApp() {
 </script>
 </body>
 </html>
-
   if (p.has("r")) {
     var d = JSON.parse(decodeURIComponent(escape(atob(p.get("r")))));
     document.getElementById("homeView").style.display = "none";
