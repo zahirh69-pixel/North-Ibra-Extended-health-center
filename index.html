@@ -92,19 +92,39 @@ window.onload = function() {
 
   }
 };
+    function saveDraft() {
+  var staff = document.getElementById("staffName").value;
+  localStorage.setItem("draft_" + currentRoomKey, JSON.stringify({ staff: staff, state: checkState }));
+}
+function clearDraft() {
+  if (confirm("هل تريد مسح البيانات المحفوظة والبدء بجرد جديد؟")) {
+    localStorage.removeItem("draft_" + currentRoomKey);
+    openRoom(currentRoomKey);
+  }
+}
 function openRoom(key) {
-  currentRoomKey = key; checkState = {}; var room = roomsData[key];
+  currentRoomKey = key;
+  var saved = JSON.parse(localStorage.getItem("draft_" + key) || "null");
+  checkState = saved ? saved.state : {};
+  var room = roomsData[key];
   document.getElementById("homeView").style.display = "none";
   document.getElementById("checklistView").style.display = "block";
   document.getElementById("actionBar").style.display = "flex";
   document.getElementById("backBtn").style.display = "block";
   document.getElementById("headerIcon").innerText = room.icon;
   document.getElementById("headerTitle").innerText = room.title;
-  document.getElementById("headerSub").innerText = "Daily Equipment Checklist";
-  var list = document.getElementById("itemsList"); list.innerHTML = "";
+  document.getElementById("headerSub").innerText = "Daily Equipment Checklist (Auto-Saved)";
+  var staffInput = document.getElementById("staffName");
+  staffInput.value = saved ? saved.staff : "";
+  staffInput.oninput = saveDraft;
+  var list = document.getElementById("itemsList");
+  list.innerHTML = '<div style="text-align:right;margin-bottom:10px;"><button onclick="clearDraft()" style="background:#fee2e2;color:#dc2626;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🗑️ Clear Saved Data (مسح البيانات)</button></div>';
   for (var idx = 0; idx < room.items.length; idx++) {
-    var item = room.items[idx]; checkState[idx] = { status: "OK", note: "" };
-    list.innerHTML += '<div class="item-row"><div style="display:flex; justify-content:space-between; align-items:center;"><div style="flex-grow:1;"><div class="item-name">' + item.name + '</div><span class="item-qty">Required: ' + item.qty + '</span></div><div class="controls"><button id="ok-' + idx + '" class="btn-status ok-active" onclick="setStatus(' + idx + ', \'OK\')">✓ OK</button><button id="iss-' + idx + '" class="btn-status" onclick="setStatus(' + idx + ', \'Issue\')">✕ Issue</button></div></div><input type="text" id="note-' + idx + '" class="note-input" placeholder="Specify missing qty or issue..." oninput="checkState[' + idx + '].note = this.value"></div>';
+    var item = room.items[idx];
+    if (!checkState[idx]) checkState[idx] = { status: "OK", note: "" };
+    var st = checkState[idx];
+    var isOk = st.status === "OK";
+    list.innerHTML += '<div class="item-row"><div style="display:flex; justify-content:space-between; align-items:center;"><div style="flex-grow:1;"><div class="item-name">' + item.name + '</div><span class="item-qty">Required: ' + item.qty + '</span></div><div class="controls"><button id="ok-' + idx + '" class="btn-status ' + (isOk ? 'ok-active' : '') + '" onclick="setStatus(' + idx + ', \'OK\')">✓ OK</button><button id="iss-' + idx + '" class="btn-status ' + (!isOk ? 'issue-active' : '') + '" onclick="setStatus(' + idx + ', \'Issue\')">✕ Issue</button></div></div><input type="text" id="note-' + idx + '" class="note-input" style="display:' + (isOk ? 'none' : 'block') + ';" value="' + st.note + '" placeholder="Specify missing qty or issue..." oninput="checkState[' + idx + '].note = this.value; saveDraft();"></div>';
   }
   window.scrollTo(0, 0);
 }
@@ -113,6 +133,7 @@ function setStatus(idx, status) {
   document.getElementById("ok-" + idx).classList.toggle("ok-active", status === "OK");
   document.getElementById("iss-" + idx).classList.toggle("issue-active", status !== "OK");
   document.getElementById("note-" + idx).style.display = status === "OK" ? "none" : "block";
+  saveDraft();
 }
 function sendWhatsApp() {
   var room = roomsData[currentRoomKey], staff = document.getElementById("staffName").value || "Not specified", date = new Date().toLocaleDateString("en-GB"), list = [];
@@ -126,3 +147,4 @@ function sendWhatsApp() {
 </script>
 </body>
 </html>
+
