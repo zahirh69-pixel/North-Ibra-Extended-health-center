@@ -136,14 +136,47 @@ function setStatus(idx, status) {
   saveDraft();
 }
 function sendWhatsApp() {
-  var room = roomsData[currentRoomKey], staff = document.getElementById("staffName").value || "Not specified", date = new Date().toLocaleDateString("en-GB"), list = [];
-  for (var i = 0; i < room.items.length; i++) { var st = checkState[i]; list.push([room.items[i].name, room.items[i].qty, st.status === "OK" ? "" : (st.note || "Missing/Issue")]); }
+  var room = roomsData[currentRoomKey];
+  var staff = document.getElementById("staffName").value || "Not specified";
+  var now = new Date();
+  var date = now.toLocaleDateString("en-GB");
+  var time = now.toLocaleTimeString("en-US", { hour: '2-digit', minute: '2-digit' });
+  var list = [], issuesArr = [], detailsArr = [];
+
+  for (var i = 0; i < room.items.length; i++) {
+    var st = checkState[i];
+    var isIssue = st.status !== "OK";
+    var noteText = isIssue ? (st.note || "Missing/Issue") : "";
+    list.push([room.items[i].name, room.items[i].qty, noteText]);
+    if (isIssue) {
+      issuesArr.push(room.items[i].name + " (" + noteText + ")");
+      detailsArr.push("❌ " + room.items[i].name + " (" + room.items[i].qty + "): " + noteText);
+    } else {
+      detailsArr.push("✅ " + room.items[i].name + " (" + room.items[i].qty + "): OK");
+    }
+  }
+
+  var sheetUrl = "https://script.google.com/macros/s/AKfycbxb7hqFFkipW5Py8KjxIJ3GJKrKa8IAsXx7vPR0E7DbMguVcRu1I4vWWq9nBa5A2DBA3Q/exec";
+  var payload = JSON.stringify({
+    date: date,
+    time: time,
+    room: room.title,
+    staff: staff,
+    issues: issuesArr.length > 0 ? issuesArr.join(" | ") : "None (All OK)",
+    details: detailsArr.join("\n")
+  });
+
+  fetch(sheetUrl, { method: "POST", mode: "no-cors", body: payload });
+
   var data = btoa(unescape(encodeURIComponent(JSON.stringify({ t: room.title, d: date, s: staff, l: list }))));
   var reportLink = window.location.origin + window.location.pathname + "?r=" + data;
   var msg = "*North Ibra Extended Health Center*\n*" + room.title + "* (" + date + ")\nChecked by: " + staff + "\n\nView Full Report Link:\n" + reportLink;
   var u = "https://" + "api.whatsapp" + ".com/send?text=";
-  window.location.href = u + encodeURIComponent(msg);
+  setTimeout(function() {
+    window.location.href = u + encodeURIComponent(msg);
+  }, 600);
 }
+
 </script>
 </body>
 </html>
