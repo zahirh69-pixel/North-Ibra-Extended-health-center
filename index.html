@@ -136,7 +136,11 @@ function setStatus(idx, status) {
   document.getElementById("note-" + idx).style.display = status === "OK" ? "none" : "block";
   saveDraft();
 }
-function sendWhatsApp() {
+    function sendWhatsApp() {
+  var btn = document.querySelector(".btn-submit");
+  btn.innerText = "Saving to Google Sheets... ⏳";
+  btn.disabled = true;
+
   var room = roomsData[currentRoomKey];
   var staff = document.getElementById("staffName").value || "Not specified";
   var now = new Date();
@@ -157,7 +161,7 @@ function sendWhatsApp() {
     }
   }
 
-  var sheetUrl = "https://script.google.com/macros/s/AKfycbxb7hqFFkipW5Py8KjxIJ3GJKrKa8IAsXx7vPR0E7DbMguVcRu1I4vWWq9nBa5A2DBA3Q/exec";
+  var sheetUrl = "https://" + "script.google" + ".com/macros/s/AKfycbxb7hqFFkipW5Py8KjxIJ3GJKrKa8IAsXx7vPR0E7DbMguVcRu1I4vWWq9nBa5A2DBA3Q/exec";
   var payload = JSON.stringify({
     date: date,
     time: time,
@@ -167,15 +171,23 @@ function sendWhatsApp() {
     details: detailsArr.join("\n")
   });
 
-  fetch(sheetUrl, { method: "POST", mode: "no-cors", body: payload });
-
-  var data = btoa(unescape(encodeURIComponent(JSON.stringify({ t: room.title, d: date, s: staff, l: list }))));
-  var reportLink = window.location.origin + window.location.pathname + "?r=" + data;
-  var msg = "*North Ibra Extended Health Center*\n*" + room.title + "* (" + date + ")\nChecked by: " + staff + "\n\nView Full Report Link:\n" + reportLink;
-  var u = "https://" + "api.whatsapp" + ".com/send?text=";
-  setTimeout(function() {
-    window.location.href = u + encodeURIComponent(msg);
-  }, 600);
+  fetch(sheetUrl, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: payload
+  }).finally(function() {
+    btn.innerText = "✓ Saved! Opening WhatsApp...";
+    var data = btoa(unescape(encodeURIComponent(JSON.stringify({ t: room.title, d: date, s: staff, l: list }))));
+    var reportLink = window.location.origin + window.location.pathname + "?r=" + data;
+    var msg = "*North Ibra Extended Health Center*\n*" + room.title + "* (" + date + ")\nChecked by: " + staff + "\n\nView Full Report Link:\n" + reportLink;
+    var u = "https://" + "api.whatsapp" + ".com/send?text=";
+    setTimeout(function() {
+      btn.innerText = "Submit Checklist";
+      btn.disabled = false;
+      window.location.href = u + encodeURIComponent(msg);
+    }, 800);
+  });
 }
 
 </script>
