@@ -181,14 +181,19 @@ function setStatus(idx, status) {
     var data = btoa(unescape(encodeURIComponent(JSON.stringify({ t: room.title, d: date, s: staff, l: list }))));
     var reportLink = window.location.origin + window.location.pathname + "?r=" + data;
     var msg = "*North Ibra Extended Health Center*\n*" + room.title + "* (" + date + ")\nChecked by: " + staff + "\n\nView Full Report Link:\n" + reportLink;
-    var u = "https://" + "api.whatsapp" + ".com/send?text=";
+     var u = "https://" + "wa.me/?text=";
     setTimeout(function() {
       btn.innerText = "Submit Checklist";
       btn.disabled = false;
-      window.location.href = u + encodeURIComponent(msg);
+      if (navigator.share) {
+        navigator.share({ text: msg });
+      } else {
+        window.location.href = u + encodeURIComponent(msg);
+      }
     }, 800);
   });
 }
+ 
 
 </script>
 </body>
